@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7d1f4b">
+<title>بيور | القرآن الكريم</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#d6457f;--dark:#7d1f4b;--soft:#fde8f0;--line:#f3cfdd;--text:#3b1a29;--muted:#a07388}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Tajawal,system-ui,sans-serif;background:#fff8fa;color:var(--text);min-height:100vh}
+header{position:relative;max-width:640px;margin:calc(16px + env(safe-area-inset-top)) auto 0;width:calc(100% - 32px);text-align:center;color:#fff;background:radial-gradient(circle at 50% 120%,#f48fb8,var(--pink) 45%,var(--dark));border-radius:220px 220px 24px 24px;padding:46px 16px 54px;border:6px double #ffd3e4}
+header h1{font:400 52px 'Amiri Quran',serif;line-height:1.7}
+header p{opacity:.9;letter-spacing:.3px}
+.wrap{max-width:672px;margin:auto;padding:0 16px 40px}
+.search{display:block;width:100%;margin-top:18px;padding:14px 22px;border:2px solid var(--line);border-radius:50px;font:inherit;font-size:16px;background:#fff;color:var(--text);outline:none}
+.search:focus{border-color:var(--pink)}
+.grid{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.card{display:flex;width:100%;align-items:center;gap:16px;padding:14px 18px;border:0;border-bottom:1px solid var(--soft);background:none;font:inherit;color:inherit;text-align:right;cursor:pointer}
+.card:hover,.card:focus-visible{background:var(--soft);outline:none}
+.num{flex:0 0 42px;height:42px;position:relative;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;isolation:isolate}
+.num:before,.num:after{content:"";position:absolute;inset:5px;background:var(--pink);border-radius:5px;z-index:-1}
+.num:after{transform:rotate(45deg)}
+.card b{display:block;font:400 22px 'Amiri Quran',serif;line-height:1.9}
+.card small{color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:40px}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--dark);color:#fff}
+.bar h2{font:400 21px 'Amiri Quran',serif}
+.btn{border:1px solid var(--line);border-radius:50px;background:#fff;color:var(--dark);font:inherit;font-weight:700;padding:9px 14px;cursor:pointer}
+.btn:disabled{opacity:.35;cursor:default}
+#content{margin-top:16px;background:#fff;border:6px double var(--line);border-radius:20px;padding:6px 14px}
+.basmala{font-family:'Amiri Quran',serif;text-align:center;font-size:26px;color:#fff;background:var(--pink);border-radius:50px;margin:12px 0;line-height:2.3}
+.ayat{font-family:'Amiri Quran',serif;font-size:28px;line-height:2.5;text-align:justify;text-align-last:center;padding:12px 2px}
+.end{display:inline-grid;place-items:center;min-width:36px;height:36px;margin:0 6px;border:3px double var(--pink);border-radius:50%;color:var(--dark);font:700 13px Tajawal,sans-serif;vertical-align:middle}
+.status{text-align:center;padding:50px 16px;color:var(--muted);line-height:2}
+.nav{display:flex;justify-content:space-between;margin-top:18px}
+#pack{display:block;width:100%;margin-top:14px;background:var(--dark);color:#fff;padding:14px}
+[hidden]{display:none!important}
+header{border-radius:28px;padding:18px 16px 22px;border-width:4px}
+header h1{font-size:38px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;background:none;border:0;border-radius:0;overflow:visible}
+.card{flex-direction:column;justify-content:flex-start;text-align:center;gap:4px;padding:14px 8px;background:#fff;border:1px solid var(--line);border-radius:20px}
+.card b{font-size:19px}
+.card small{font-size:12px}
+.card .num{width:42px}
+#offline{text-align:center;margin-top:12px;color:var(--dark);font-weight:700;font-size:14px;cursor:pointer}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+<main id="home">
+  <header><h1>بيور</h1><p>القرآن الكريم • ١١٤ سورة</p></header>
+  <div class="wrap">
+    <input id="search" class="search" type="search" placeholder="ابحث باسم السورة أو رقمها..." aria-label="بحث">
+    <div id="offline" role="status"></div>
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" hidden>ماكو سورة بهذا الاسم</div>
+  </div>
+</main>
+
+<section id="reader" hidden>
+  <div class="bar">
+    <button class="btn" id="back">→ رجوع</button>
+    <h2 id="title"></h2>
+    <div><button class="btn" id="smaller" aria-label="تصغير الخط">أ−</button> <button class="btn" id="bigger" aria-label="تكبير الخط">أ+</button></div>
+  </div>
+  <div class="wrap">
+    <div id="content"></div>
+    <div class="nav"><button class="btn" id="prev">السورة السابقة</button><button class="btn" id="next">السورة التالية</button></div>
+  </div>
+</section>
+
+<script id="quran-data" type="application/json">null</script>
+<script>
+const SOURCE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+const EMBEDDED = JSON.parse(document.getElementById("quran-data").textContent);
+const RAW = "الفاتحة:7,البقرة:286,آل عمران:200,النساء:176,المائدة:120,الأنعام:165,الأعراف:206,الأنفال:75,التوبة:129,يونس:109,هود:123,يوسف:111,الرعد:43,إبراهيم:52,الحجر:99,النحل:128,الإسراء:111,الكهف:110,مريم:98,طه:135,الأنبياء:112,الحج:78,المؤمنون:118,النور:64,الفرقان:77,الشعراء:227,النمل:93,القصص:88,العنكبوت:69,الروم:60,لقمان:34,السجدة:30,الأحزاب:73,سبأ:54,فاطر:45,يس:83,الصافات:182,ص:88,الزمر:75,غافر:85,فصلت:54,الشورى:53,الزخرف:89,الدخان:59,الجاثية:37,الأحقاف:35,محمد:38,الفتح:29,الحجرات:18,ق:45,الذاريات:60,الطور:49,النجم:62,القمر:55,الرحمن:78,الواقعة:96,الحديد:29,المجادلة:22,الحشر:24,الممتحنة:13,الصف:14,الجمعة:11,المنافقون:11,التغابن:18,الطلاق:12,التحريم:12,الملك:30,القلم:52,الحاقة:52,المعارج:44,نوح:28,الجن:28,المزمل:20,المدثر:56,القيامة:40,الإنسان:31,المرسلات:50,النبأ:40,النازعات:46,عبس:42,التكوير:29,الانفطار:19,المطففين:36,الانشقاق:25,البروج:22,الطارق:17,الأعلى:19,الغاشية:26,الفجر:30,البلد:20,الشمس:15,الليل:21,الضحى:11,الشرح:8,التين:8,العلق:19,القدر:5,البينة:8,الزلزلة:8,العاديات:11,القارعة:11,التكاثر:8,العصر:3,الهمزة:9,الفيل:5,قريش:4,الماعون:7,الكوثر:3,الكافرون:6,النصر:3,المسد:5,الإخلاص:4,الفلق:5,الناس:6";
+const MADANI = new Set([2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110]);
+const SURAHS = RAW.split(",").map((s,i)=>{const [name,count]=s.split(":");return {n:i+1,name,count:+count,type:MADANI.has(i+1)?"مدنية":"مكية"}});
+
+const $ = id => document.getElementById(id);
+const ar = n => Number(n).toLocaleString("ar-EG",{useGrouping:false});
+const store = {
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+const norm = s => s.replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").trim();
+const toLatin = s => s.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+
+function renderList(q=""){
+  const k = norm(toLatin(q));
+  const list = SURAHS.filter(s=>!k || norm(s.name).includes(k) || String(s.n)===k);
+  $("grid").innerHTML = list.map(s=>`<button class="card" data-n="${s.n}"><span class="num">${ar(s.n)}</span><span><b>سورة ${s.name}</b><small>${s.type} • عدد الآيات ${ar(s.count)}</small></span></button>`).join("");
+  $("empty").hidden = list.length>0;
+}
+
+async function getJSON(url){
+  const ctrl = new AbortController(), t = setTimeout(()=>ctrl.abort(),12000);
+  try{const r = await fetch(url,{signal:ctrl.signal}); if(!r.ok) throw new Error(r.status); return await r.json()}
+  finally{clearTimeout(t)}
+}
+
+async function loadAyat(s){
+  if(EMBEDDED) return EMBEDDED[s.n-1];
+  const key = "pure-quran-v1-"+s.n, saved = store.get(key);
+  if(saved && saved.length===s.count) return saved;
+  let ayat;
+  try{
+    const d = await getJSON(`https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number=${s.n}`);
+    ayat = d.verses.map(v=>v.text_uthmani);
+    if(ayat.length!==s.count) throw new Error("incomplete");
+  }catch{
+    const d = await getJSON(`https://api.alquran.cloud/v1/surah/${s.n}/quran-uthmani`);
+    ayat = d.data.ayahs.map(a=>a.text.replace(/\uFEFF/g,"").trim());
+    // هذا المصدر يلصق البسملة (٤ كلمات) بأول آية
+    if(s.n!==1 && s.n!==9) ayat[0] = ayat[0].split(/\s+/).slice(4).join(" ");
+    if(ayat.length!==s.count) throw new Error("incomplete");
+  }
+  store.set(key,ayat);
+  return ayat;
+}
+
+let current = 0;
+async function openSurah(n){
+  const s = SURAHS[n-1]; current = n;
+  $("home").hidden = true; $("reader").hidden = false;
+  $("title").textContent = "سورة "+s.name;
+  $("prev").disabled = n===1; $("next").disabled = n===114;
+  $("content").innerHTML = '<div class="status">جاري تحميل السورة...</div>';
+  scrollTo(0,0);
+  try{
+    const ayat = await loadAyat(s);
+    if(current!==n) return;
+    const basmala = (n!==1 && n!==9) ? '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>' : "";
+    $("content").innerHTML = basmala + '<div class="ayat">' + ayat.map((t,i)=>`<span></span><span class="end">${ar(i+1)}</span> `).join("") + "</div>";
+    $("content").querySelectorAll(".ayat span:not(.end)").forEach((el,i)=>el.textContent=ayat[i]);
+  }catch{
+    if(current!==n) return;
+    $("content").innerHTML = '<div class="status">تعذر تحميل السورة، تأكد من الإنترنت<br><button class="btn" id="retry">حاول مرة ثانية</button></div>';
+    $("retry").onclick = ()=>openSurah(n);
+  }
+}
+
+let homeScroll = 0;
+function route(){
+  const m = location.hash.match(/^#s(\d+)$/), n = m ? +m[1] : 0;
+  if(n>=1 && n<=114) openSurah(n);
+  else {current=0; $("reader").hidden=true; $("home").hidden=false; scrollTo(0,homeScroll)}
+}
+
+$("grid").onclick = e => {const c=e.target.closest(".card"); if(c){homeScroll=scrollY; location.hash="s"+c.dataset.n}};
+$("search").oninput = e => renderList(e.target.value);
+$("back").onclick = ()=>{location.hash=""};
+$("prev").onclick = ()=>location.replace("#s"+(current-1));
+$("next").onclick = ()=>location.replace("#s"+(current+1));
+
+let size = store.get("pure-quran-size") || 28;
+function setSize(v){size=Math.min(48,Math.max(20,v)); $("content").style.setProperty("--fs",size+"px"); store.set("pure-quran-size",size)}
+const st=document.createElement("style"); st.textContent="#content .ayat{font-size:var(--fs,28px)}"; document.head.append(st);
+$("bigger").onclick = ()=>setSize(size+3);
+$("smaller").onclick = ()=>setSize(size-3);
+
+let saving=false;
+async function saveAll(){
+  if(saving) return; saving=true;
+  const box=$("offline"); let done=0;
+  try{
+    for(const s of SURAHS){
+      await loadAyat(s);
+      if(!store.get("pure-quran-v1-"+s.n)) throw new Error("storage");
+      box.textContent=`جاري حفظ السور للعمل بدون نت ${ar(++done)} من ١١٤`;
+    }
+    box.textContent="✓ كل السور محفوظة، التطبيق جاهز بدون نت";
+  }catch(e){box.textContent = e.message==="storage" ? "المتصفح ما يسمح بالحفظ، اضغط للمحاولة" : "ما اكتمل الحفظ، شغّل النت واضغط هنا"}
+  saving=false;
+}
+$("offline").onclick=saveAll;
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+navigator.storage?.persist?.();
+saveAll();
+setSize(size); renderList(); addEventListener("hashchange",route); route();
+</script>
+</body>
+</html>
