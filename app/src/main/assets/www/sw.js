@@ -1,4 +1,4 @@
-const C="pure-v1", FILES=["./","index.html","manifest.json","icon-192.png","icon-512.png"];
+const C="pure-v3", FILES=["./","index.html","manifest.json","icon-192.png","icon-512.png"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)))});
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 self.addEventListener("fetch",e=>{
